@@ -67,6 +67,7 @@ services:
           add_header Referrer-Policy strict-origin-when-cross-origin always;
           location = /data/snapshot.json { add_header Cache-Control "no-store" always; add_header X-Content-Type-Options nosniff always; }
           location ~ /\. { deny all; }
+          location ~* \.(?:html|js|css|json)$ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; }
           location / { try_files $$uri $$uri/ =404; }
         }
         EOF
