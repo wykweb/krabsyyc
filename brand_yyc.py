@@ -38,6 +38,12 @@ REPLACEMENTS = [
      '<a href="https://cartoyyc.meshmonitoring.com/">YYC Map</a><a href="https://corescopeyyc.meshmonitoring.com/#/packets">YYC Packets</a><a href="https://canadaverse.org/krab/lagoon/">Canada-wide Lagoon</a><a href="https://github.com/n30nex/Krabs-Lagoon">Krabs Lagoon by n30nex</a>'),
     ('<option value="4320">Last 72 hours</option>',
      '<option value="4320">Last 72 hours</option><option value="10080">Last 7 days</option>'),
+    # MeshMonitoring badge pinned in the Lagoon map's top-right corner (not interactive).
+    ('aria-label="Interactive Lagoon mesh topology"></canvas>',
+     'aria-label="Interactive Lagoon mesh topology"></canvas>'
+     '<img class="yyc-map-badge" src="assets/meshmonitoring-badge-192.png" alt="" aria-hidden="true" width="96" height="96"'
+     ' style="position:absolute;top:12px;right:12px;width:clamp(56px,7vw,96px);height:auto;pointer-events:none;'
+     'border-radius:50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));z-index:2" />'),
     ("Lines represent consecutive hops identified by Beacon.", "Lines represent neighbours identified by CoreScope and consecutive hops identified by Beacon."),
 ]
 

@@ -146,6 +146,7 @@ class FeederTests(unittest.TestCase):
         self.assertIn('class="brand" href="https://canadaverse.org/"', text)
         self.assertIn('<option value="10080">Last 7 days</option>', text)
         self.assertIn('src="assets/meshmonitoring-badge-96.png"', text)
+        self.assertIn('class="yyc-map-badge"', text)
         self.assertTrue((ROOT / "overlay" / "assets" / "meshmonitoring-badge-96.png").is_file())  # brand credit kept
 
 
