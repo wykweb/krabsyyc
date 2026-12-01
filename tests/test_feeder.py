@@ -123,7 +123,10 @@ class FeederTests(unittest.TestCase):
         text, missed = brand_yyc.patch((UPSTREAM / "public" / "index.html").read_text(encoding="utf-8"))
         self.assertEqual(missed, [])
         self.assertIn("YYC Krabs Lagoon", text)
-        self.assertIn("github.com/n30nex/Krabs-Lagoon", text)
+        self.assertIn("github.com/n30nex/Krabs-Lagoon", text)  # credit stays in About
+        self.assertIn('<a href="https://albertamesh.ca/">Home</a>', text)
+        self.assertIn('<a href="https://github.com/wykweb/krabsyyc">GitHub</a>', text)
+        self.assertIn('class="brand" href="https://canadaverse.org/"', text)  # brand credit kept
 
 
 if __name__ == "__main__":
