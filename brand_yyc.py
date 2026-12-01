@@ -46,6 +46,14 @@ FILE_REPLACEMENTS = {
         ("const WINDOWS = new Set([15, 60, 360, 1440, 4320]);", "const WINDOWS = new Set([15, 60, 360, 1440, 4320, 10080]);"),
         ("  windowMinutes: 60,\n", "  windowMinutes: 10080,\n"),
     ],
+    # Show the original Canadaverse artwork in full colour: upstream lays a 38% dark
+    # wash and a heavy vignette over the backdrop and fades islands to 36% when zoomed.
+    "scripts/krabs-lagoon/renderer.js": [
+        ('ctx.fillStyle = "rgba(3,22,25,.38)";', 'ctx.fillStyle = "rgba(3,22,25,.06)";'),
+        ('quiet.addColorStop(0, "rgba(4,32,34,.12)");', 'quiet.addColorStop(0, "rgba(4,32,34,0)");'),
+        ('quiet.addColorStop(1, "rgba(3,18,24,.58)");', 'quiet.addColorStop(1, "rgba(3,18,24,.22)");'),
+        ("ctx.globalAlpha = overview ? 0.94 : 0.36;", "ctx.globalAlpha = overview ? 1 : 0.72;"),
+    ],
     "scripts/krabs-lagoon.js": [
         ("Object.assign(state, { windowMinutes: 60, ", "Object.assign(state, { windowMinutes: 10080, "),
     ],
