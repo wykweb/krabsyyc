@@ -1,0 +1,11 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q https://github.com/n30nex/Krabs-Lagoon /tmp/upstream && git -C /tmp/upstream checkout -q 3347cfd
+      - run: LAGOON_UPSTREAM=/tmp/upstream python3 -m unittest -v tests/test_feeder.py

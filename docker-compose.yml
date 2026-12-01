@@ -1,0 +1,95 @@
+# YYC Krabs Lagoon - https://krabsyyc.meshmonitoring.com
+# No secrets: both data sources are public read-only APIs.
+name: krabsyyc
+
+services:
+  fetch:            # one-shot: pinned upstream Krabs Lagoon + this repo
+    image: alpine/git:latest
+    container_name: krabsyyc-fetch
+    restart: "no"
+    environment:
+      UPSTREAM_REF: ${UPSTREAM_REF:-3347cfd}
+      YYC_REF: ${YYC_REF:-main}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        rm -rf /site/* /site/.[!.]* 2>/dev/null || true
+        git clone -q https://github.com/n30nex/Krabs-Lagoon /site
+        git -C /site checkout -q "$$UPSTREAM_REF"
+        git clone -q --depth 1 --branch "$$YYC_REF" https://github.com/wykweb/krabsyyc /site/yyc
+        echo "fetched upstream $$(git -C /site rev-parse --short HEAD), krabsyyc $$(git -C /site/yyc rev-parse --short HEAD)"
+    volumes:
+      - site:/site
+
+  feeder:           # relabels the page once, then rebuilds snapshot.json every 5 minutes
+    image: python:3.12-alpine
+    container_name: krabsyyc-feeder
+    restart: unless-stopped
+    depends_on:
+      fetch:
+        condition: service_completed_successfully
+    environment:
+      LAGOON_REGION: ${LAGOON_REGION:-YYC}
+      CORESCOPE_URL: ${CORESCOPE_URL:-http://corescope:3000/}
+      LAGOON_UPSTREAM: /site
+      LAGOON_OUTPUT: /site/public/data/snapshot.json
+    command:
+      - sh
+      - -c
+      - |
+        python -I /site/yyc/brand_yyc.py /site/public/index.html
+        while true; do python -I /site/yyc/lagoon_feeder.py; sleep 300; done
+    volumes:
+      - site:/site
+    mem_limit: 128m
+    networks:
+      - traefik-proxy
+
+  web:              # serves public/ only
+    image: nginx:alpine
+    container_name: krabsyyc
+    restart: unless-stopped
+    depends_on:
+      fetch:
+        condition: service_completed_successfully
+    command:
+      - sh
+      - -c
+      - |
+        cat > /etc/nginx/conf.d/default.conf <<'EOF'
+        server {
+          listen 80;
+          server_tokens off;
+          root /site/public;
+          index index.html;
+          add_header X-Content-Type-Options nosniff always;
+          add_header Referrer-Policy strict-origin-when-cross-origin always;
+          location = /data/snapshot.json { add_header Cache-Control "no-store" always; add_header X-Content-Type-Options nosniff always; }
+          location ~ /\. { deny all; }
+          location / { try_files $$uri $$uri/ =404; }
+        }
+        EOF
+        exec nginx -g 'daemon off;'
+    volumes:
+      - site:/site:ro
+    mem_limit: 64m
+    expose:
+      - "80"
+    networks:
+      - traefik-proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-proxy
+      - traefik.http.routers.krabsyyc.rule=Host(`krabsyyc.meshmonitoring.com`)
+      - traefik.http.routers.krabsyyc.entrypoints=websecure
+      - traefik.http.routers.krabsyyc.tls=true
+      - traefik.http.routers.krabsyyc.tls.certresolver=letsencrypt
+      - traefik.http.services.krabsyyc.loadbalancer.server.port=80
+
+volumes:
+  site:
+
+networks:
+  traefik-proxy:
+    external: true
