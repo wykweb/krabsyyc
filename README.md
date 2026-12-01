@@ -17,6 +17,7 @@ are not copied here.
 | Area | All of Canada | YYC only |
 | Data | MeshCore Canada Beacon API | YYC [CoreScope](https://corescopeyyc.meshmonitoring.com) **plus** Beacon filtered to `iata=YYC`, merged by node key |
 | Islands | One per IATA region | One per role: YYC Repeaters, YYC Rooms, YYC Companions |
+| Time window | Up to 72 h, default 1 h | Up to 7 days, default 7 days (companions advert rarely) |
 | Links | Consecutive hops in Beacon routes | Beacon route hops + CoreScope neighbour graph (unambiguous edges only) |
 
 Every node heard by either source appears once. If one source is down the other keeps the page alive; if both
@@ -45,7 +46,7 @@ docker compose up -d   # needs an external traefik-proxy network, or drop the la
 ```
 
 Settings (environment): `LAGOON_REGION` (default `YYC`), `CORESCOPE_URL`, `BEACON_URL`,
-`LAGOON_MAX_AGE_DAYS` (default 14), `UPSTREAM_REF` (pinned upstream commit), `YYC_REF`.
+`LAGOON_MAX_AGE_DAYS` (default 7), `UPSTREAM_REF` (pinned upstream commit), `YYC_REF`.
 
 ## Credits
 

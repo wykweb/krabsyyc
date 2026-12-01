@@ -139,7 +139,7 @@ def fetch_beacon(api, region, upstream, now):
 
 
 # ---------------------------------------------------------------- merge
-def merge(region, now, cs=None, bc=None):
+def merge(region, now, cs=None, bc=None, max_age_days=None):
     if cs is None and bc is None:
         raise ValueError("No source answered; keeping the previous snapshot")
     nodes, links = {}, {}
@@ -160,6 +160,9 @@ def merge(region, now, cs=None, bc=None):
         for pair, (hits, seen) in part[1].items():
             h0, s0 = links.get(pair, (0, None))
             links[pair] = (h0 + hits, max(filter(None, (s0, seen)), default=None))
+    if max_age_days:
+        nodes = {rid: n for rid, n in nodes.items()
+                 if n["lastSeen"] and now - n["lastSeen"] <= max_age_days * DAY}
     for n in nodes.values():
         if n["role"] == "observer":  # an observer-only record: show it among the repeaters
             n["role"], n["observer"] = "other", True
@@ -215,7 +218,7 @@ def run(args, log=print):
         bc = fetch_beacon(args.beacon, args.region, upstream, now)
     except Exception as exc:
         log(f"Beacon unavailable: {type(exc).__name__}: {exc}")
-    snap = merge(args.region, now, cs, bc)
+    snap = merge(args.region, now, cs, bc, args.max_age_days)
     write_atomic(snap, args.output)
     log(f"Published {len(snap['nodes'])} {args.region} nodes, {len(snap['links'])} links "
         f"from {'+'.join(snap['coverage']['sources'])}.")
@@ -228,7 +231,7 @@ def main(argv=None):
     p.add_argument("--corescope", default=os.environ.get("CORESCOPE_URL", "https://corescopeyyc.meshmonitoring.com/"))
     p.add_argument("--beacon", default=os.environ.get("BEACON_URL", "https://live.meshcore.ca/api/v1/"))
     p.add_argument("--upstream", default=os.environ.get("LAGOON_UPSTREAM", "/site"))
-    p.add_argument("--max-age-days", type=int, default=int(os.environ.get("LAGOON_MAX_AGE_DAYS", "14")))
+    p.add_argument("--max-age-days", type=int, default=int(os.environ.get("LAGOON_MAX_AGE_DAYS", "7")))
     p.add_argument("--output", type=Path, default=Path(os.environ.get("LAGOON_OUTPUT", "/site/public/data/snapshot.json")))
     args = p.parse_args(argv)
     if not args.corescope.endswith("/"):

@@ -119,6 +119,23 @@ class FeederTests(unittest.TestCase):
             f.write_atomic(self.build(), out)
             self.assertEqual(json.loads(out.read_text())["schema"], 2)
 
+    def test_seven_day_cutoff_applies_to_both_sources(self):
+        d, r, st = beacon_docs()
+        d["items"][1]["lastSeen"] = NOW - 8 * f.DAY
+        d["items"][1]["iatas"][1]["lastHeard"] = NOW - 8 * f.DAY
+        for item in d["items"]:
+            item["iatas"] = [i for i in item["iatas"] if i["iata"] == "YYC"]
+        bc = f.beacon_part(up.normalize(d, r, st, NOW), "YYC")
+        cs = f.corescope_part(*cs_docs(), up.public_id, NOW, 7)
+        ids = {n["id"] for n in f.merge("YYC", NOW, cs, bc, 7)["nodes"]}
+        self.assertNotIn(up.public_id(D), ids)
+        self.assertIn(up.public_id(A), ids)
+
+    def test_seven_day_window_patches_apply(self):
+        for rel, reps in brand_yyc.FILE_REPLACEMENTS.items():
+            _, missed = brand_yyc.patch((UPSTREAM / "public" / rel).read_text(encoding="utf-8"), reps)
+            self.assertEqual(missed, [], rel)
+
     def test_branding_applies_to_current_upstream(self):
         text, missed = brand_yyc.patch((UPSTREAM / "public" / "index.html").read_text(encoding="utf-8"))
         self.assertEqual(missed, [])
@@ -126,7 +143,8 @@ class FeederTests(unittest.TestCase):
         self.assertIn("github.com/n30nex/Krabs-Lagoon", text)  # credit stays in About
         self.assertIn('<a href="https://albertamesh.ca/">Home</a>', text)
         self.assertIn('<a href="https://github.com/wykweb/krabsyyc">GitHub</a>', text)
-        self.assertIn('class="brand" href="https://canadaverse.org/"', text)  # brand credit kept
+        self.assertIn('class="brand" href="https://canadaverse.org/"', text)
+        self.assertIn('<option value="10080">Last 7 days</option>', text)  # brand credit kept
 
 
 if __name__ == "__main__":

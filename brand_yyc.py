@@ -33,13 +33,28 @@ REPLACEMENTS = [
      "This YYC Lagoon groups Calgary-area nodes into neighbourhoods by role: repeaters, rooms and companions. It is not a geographic map."),
     ('<a href="https://live.meshcore.ca/#/map">Geographic Map</a><a href="https://live.meshcore.ca/#/packets">Public Packets</a><a href="https://carto.canadaverse.org/">Carto Live</a>',
      '<a href="https://cartoyyc.meshmonitoring.com/">YYC Map</a><a href="https://corescopeyyc.meshmonitoring.com/#/packets">YYC Packets</a><a href="https://canadaverse.org/krab/lagoon/">Canada-wide Lagoon</a><a href="https://github.com/n30nex/Krabs-Lagoon">Krabs Lagoon by n30nex</a>'),
+    ('<option value="4320">Last 72 hours</option>',
+     '<option value="4320">Last 72 hours</option><option value="10080">Last 7 days</option>'),
     ("Lines represent consecutive hops identified by Beacon.", "Lines represent neighbours identified by CoreScope and consecutive hops identified by Beacon."),
 ]
 
 
-def patch(text):
+# Other page files, relative to public/: a 7-day activity window, used as the default,
+# because companions advert rarely and the upstream 1-hour default hid most of them.
+FILE_REPLACEMENTS = {
+    "scripts/krabs-lagoon/url-state.js": [
+        ("const WINDOWS = new Set([15, 60, 360, 1440, 4320]);", "const WINDOWS = new Set([15, 60, 360, 1440, 4320, 10080]);"),
+        ("  windowMinutes: 60,\n", "  windowMinutes: 10080,\n"),
+    ],
+    "scripts/krabs-lagoon.js": [
+        ("Object.assign(state, { windowMinutes: 60, ", "Object.assign(state, { windowMinutes: 10080, "),
+    ],
+}
+
+
+def patch(text, replacements=REPLACEMENTS):
     missed = []
-    for old, new in REPLACEMENTS:
+    for old, new in replacements:
         if old in text:
             text = text.replace(old, new)
         else:
@@ -48,12 +63,18 @@ def patch(text):
 
 
 def main(path):
-    file = Path(path)
-    text, missed = patch(file.read_text(encoding="utf-8"))
-    file.write_text(text, encoding="utf-8")
-    for m in missed:
-        print("brand_yyc: upstream text not found, left as is:", m)
-    print(f"brand_yyc: {len(REPLACEMENTS) - len(missed)}/{len(REPLACEMENTS)} replacements applied")
+    index = Path(path)
+    public = index.parent
+    jobs = [(index, REPLACEMENTS)] + [(public / rel, reps) for rel, reps in FILE_REPLACEMENTS.items()]
+    total = done = 0
+    for file, reps in jobs:
+        text, missed = patch(file.read_text(encoding="utf-8"), reps)
+        file.write_text(text, encoding="utf-8")
+        for m in missed:
+            print(f"brand_yyc: {file.name}: upstream text not found, left as is:", m)
+        total += len(reps)
+        done += len(reps) - len(missed)
+    print(f"brand_yyc: {done}/{total} replacements applied")
 
 
 if __name__ == "__main__":
