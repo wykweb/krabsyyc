@@ -64,6 +64,11 @@ FILE_REPLACEMENTS = {
         # Slightly smaller node icons so the islands show between them.
         ('const size = node.publicId === this.selectedId ? 58 : node.role === "repeater" ? 48 : 44;',
          'const size = node.publicId === this.selectedId ? 52 : node.role === "repeater" ? 38 : 34;'),
+        # Softer route lines so the islands show through; a selected node's links stay bright.
+        ('ctx.strokeStyle = selectedLink ? "rgba(255,109,93,.92)" : (link.weight > 1 ? "rgba(101,224,207,.8)" : "rgba(158,202,203,.55)");',
+         'ctx.strokeStyle = selectedLink ? "rgba(255,109,93,.92)" : (link.weight > 1 ? "rgba(101,224,207,.34)" : "rgba(158,202,203,.28)");'),
+        ("ctx.lineWidth = selectedLink ? 2.5 : clamp(Math.sqrt(link.weight) * 0.42, 0.8, 2.1);",
+         "ctx.lineWidth = selectedLink ? 2.5 : clamp(Math.sqrt(link.weight) * 0.3, 0.7, 1.3);"),
         ("ctx.globalAlpha = overview ? 0.94 : 0.36;", "ctx.globalAlpha = overview ? 1 : 0.95;"),
         # One island picture per role, drawn to scale with the map so it sits inside its ring of nodes.
         ('cluster.count > 30 ? "clusterLarge" : cluster.count > 10 ? "clusterMedium" : "clusterSmall"',
