@@ -25,6 +25,7 @@ NEON_LEGEND = (
 )
 
 REPLACEMENTS = [
+    ("The feed refreshes every five minutes.", "The feed refreshes every minute."),
     # Cross-links between the two YYC Lagoons; the other menu items stay as they are.
     ('<a href="./" aria-current="page">Lagoon</a>',
      '<a href="./" aria-current="page">Lagoon</a>'
@@ -129,6 +130,7 @@ FILE_REPLACEMENTS = {
     "scripts/krabs-lagoon.js": [
         ("Waiting for the latest Beacon snapshot.", "Waiting for the latest YYC snapshot."),
         ('"Beacon snapshot", `Collected', '"YYC snapshot", `Collected'),
+        ("Updated every five minutes.`", "Updated every minute.`"),
         ('"Empty Beacon snapshot"', '"Empty YYC snapshot"'),
         ("No usable Beacon snapshot has been received.", "No usable YYC snapshot has been received."),
         ("`Beacon counted network packets and active observers over", "`CoreScope and Beacon counted YYC packets and active observers over"),
