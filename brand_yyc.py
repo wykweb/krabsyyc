@@ -61,7 +61,27 @@ FILE_REPLACEMENTS = {
         ('ctx.fillStyle = "rgba(3,22,25,.38)";', 'ctx.fillStyle = "rgba(3,22,25,.06)";'),
         ('quiet.addColorStop(0, "rgba(4,32,34,.12)");', 'quiet.addColorStop(0, "rgba(4,32,34,0)");'),
         ('quiet.addColorStop(1, "rgba(3,18,24,.58)");', 'quiet.addColorStop(1, "rgba(3,18,24,.22)");'),
-        ("ctx.globalAlpha = overview ? 0.94 : 0.36;", "ctx.globalAlpha = overview ? 1 : 0.72;"),
+        ("ctx.globalAlpha = overview ? 0.94 : 0.36;", "ctx.globalAlpha = overview ? 1 : 0.95;"),
+        # One island picture per role, drawn to scale with the map so it sits inside its ring of nodes.
+        ('cluster.count > 30 ? "clusterLarge" : cluster.count > 10 ? "clusterMedium" : "clusterSmall"',
+         '/Repeaters$/.test(cluster.id) ? "clusterLarge" : /Companions$/.test(cluster.id) ? "clusterMedium"'
+         ' : /Rooms$/.test(cluster.id) ? "clusterSmall"'
+         ' : cluster.count > 30 ? "clusterLarge" : cluster.count > 10 ? "clusterMedium" : "clusterSmall"'),
+        (": clamp(58 + Math.sqrt(cluster.count) * 2, 62, 104);",
+         ": cluster.island ? cluster.island * 2.3 * this.fitScale * this.camera.zoom : clamp(58 + Math.sqrt(cluster.count) * 2, 62, 104);"),
+    ],
+    # Nodes sit in a ring around their island instead of piling on top of it.
+    "scripts/krabs-lagoon/layout.js": [
+        ("    const clusterRadius = Math.max(42, Math.min(132, 36 + Math.sqrt(members.length) * 9));\n"
+         "    const cluster = { id: name, name, count: members.length, x: centre.x, y: centre.y, radius: clusterRadius };",
+         "    const island = /Repeaters$/.test(name) ? 92 : /Companions$/.test(name) ? 82 : /Rooms$/.test(name) ? 64 : 0;\n"
+         "    const innerRadius = island * 0.95;\n"
+         "    const clusterRadius = island ? innerRadius + Math.max(40, Math.min(120, Math.sqrt(members.length) * 14))\n"
+         "      : Math.max(42, Math.min(132, 36 + Math.sqrt(members.length) * 9));\n"
+         "    const cluster = { id: name, name, count: members.length, x: centre.x, y: centre.y, radius: clusterRadius, island };"),
+        ("const localRadius = members.length === 1 ? 0 : Math.min(clusterRadius * 0.82, 13 + Math.sqrt(index) * 10 + seed % 9);",
+         "const localRadius = island ? Math.sqrt(innerRadius ** 2 + (clusterRadius ** 2 - innerRadius ** 2) * (index + 0.5) / members.length) + (seed % 7) - 3\n"
+         "        : members.length === 1 ? 0 : Math.min(clusterRadius * 0.82, 13 + Math.sqrt(index) * 10 + seed % 9);"),
     ],
     "scripts/krabs-lagoon.js": [
         ("Waiting for the latest Beacon snapshot.", "Waiting for the latest YYC snapshot."),
