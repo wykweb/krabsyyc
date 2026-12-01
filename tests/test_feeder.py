@@ -169,6 +169,7 @@ class FeederTests(unittest.TestCase):
         self.assertIn('class="brand" href="https://canadaverse.org/"', text)
         self.assertIn('<option value="10080">Last 7 days</option>', text)
         self.assertIn('src="assets/meshmonitoring-badge-96.png"', text)
+        self.assertIn('<a class="yyc-badge-link" href="https://meshmonitoring.com/"', text)
         self.assertNotIn('class="yyc-map-badge"', text)  # badge only in the header
         self.assertIn('class="yyc-neon-key"', text)
         self.assertIn('href="https://krabsyyc.meshmonitoring.com/">YYC Krabs Lagoon</a>', text)

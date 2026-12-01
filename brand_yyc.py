@@ -43,9 +43,11 @@ REPLACEMENTS = [
     ('<a href="https://github.com/n30nex/Krabs-Lagoon">GitHub</a>', '<a href="https://github.com/wykweb/krabsyyc">GitHub</a>'),
     ('<a href="https://live.meshcore.ca/#/map">Map</a>','<a href="https://cartoyyc.meshmonitoring.com/">Map</a>'),
     ('<a href="https://live.meshcore.ca/#/packets">Packets</a>', '<a href="https://corescopeyyc.meshmonitoring.com/#/packets">Packets</a>'
+     '<a class="yyc-badge-link" href="https://meshmonitoring.com/" title="MeshMonitoring"'
+     ' style="display:flex;align-items:center;flex:none;padding:0;margin-left:8px;border:0;background:none">'
      '<img class="yyc-badge" src="assets/meshmonitoring-badge-96.png" srcset="assets/meshmonitoring-badge-192.png 2x"'
-     ' alt="MeshMonitoring - Bearspaw Den" width="40" height="40"'
-     ' style="display:block;flex:none;width:40px;height:40px;margin-left:6px;border-radius:50%" />'),
+     ' alt="MeshMonitoring" width="52" height="52"'
+     ' style="display:block;width:52px;height:52px;border-radius:50%" /></a>'),
     ("<p>MeshCore Canada · Beacon</p>", "<p>YYC MeshCore · CoreScope + Beacon</p>"),
     ("<h1 id=\"lagoon-title\">Krabs Lagoon</h1>", "<h1 id=\"lagoon-title\">YYC Krabs Lagoon</h1>"),
     ("Retrieving the latest Beacon snapshot.", "Retrieving the latest YYC snapshot."),
