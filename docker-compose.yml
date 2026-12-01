@@ -22,7 +22,7 @@ services:
     volumes:
       - site:/site
 
-  feeder:           # relabels the page once, then rebuilds snapshot.json every 5 minutes
+  feeder:           # relabels the page once, then rebuilds snapshot.json every minute (Beacon every 5 min)
     image: python:3.12-alpine
     container_name: krabsyyc-feeder
     restart: unless-stopped
@@ -39,7 +39,7 @@ services:
       - -c
       - |
         python -I /site/yyc/brand_yyc.py /site/public/index.html
-        while true; do python -I /site/yyc/lagoon_feeder.py; sleep 300; done
+        exec python -I -u /site/yyc/lagoon_feeder.py --every 60 --beacon-every 300
     volumes:
       - site:/site
     mem_limit: 128m

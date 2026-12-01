@@ -206,22 +206,35 @@ def load_upstream(path):
     return snapshot
 
 
-def run(args, log=print):
+def run(args, log=print, state=None, now=None):
+    """One rebuild. `state` carries the last good Beacon part between rebuilds, so
+    Beacon (a public service) is asked only every --beacon-every seconds while
+    CoreScope (on the same VPS) is asked on every rebuild."""
     upstream = load_upstream(args.upstream)
-    now = int(time.time() * 1000)
+    state = {} if state is None else state
+    now = int(time.time() * 1000) if now is None else now
     cs = bc = None
     try:
         cs = fetch_corescope(args.corescope, upstream.public_id, now, args.max_age_days)
     except Exception as exc:  # keep going with the other source
         log(f"CoreScope unavailable: {type(exc).__name__}: {exc}")
-    try:
-        bc = fetch_beacon(args.beacon, args.region, upstream, now)
-    except Exception as exc:
-        log(f"Beacon unavailable: {type(exc).__name__}: {exc}")
+    beacon_due = now - state.get("beacon_at", 0) >= args.beacon_every * 1000
+    if beacon_due:
+        try:
+            state["beacon"], state["beacon_at"] = fetch_beacon(args.beacon, args.region, upstream, now), now
+        except Exception as exc:
+            log(f"Beacon unavailable: {type(exc).__name__}: {exc}")
+            state["beacon_at"] = now - (args.beacon_every - 60) * 1000  # retry in about a minute
+    if state.get("beacon") and now - state.get("beacon_ok_at", state.get("beacon_at", 0)) <= 30 * 60_000:
+        bc = state["beacon"]
+    if beacon_due and state.get("beacon_at") == now:
+        state["beacon_ok_at"] = now
     snap = merge(args.region, now, cs, bc, args.max_age_days)
     write_atomic(snap, args.output)
-    log(f"Published {len(snap['nodes'])} {args.region} nodes, {len(snap['links'])} links "
-        f"from {'+'.join(snap['coverage']['sources'])}.")
+    summary = (len(snap["nodes"]), len(snap["links"]), tuple(snap["coverage"]["sources"]))
+    if beacon_due or summary != state.get("summary"):
+        log(f"Published {summary[0]} {args.region} nodes, {summary[1]} links from {'+'.join(summary[2])}.")
+    state["summary"] = summary
     return snap
 
 
@@ -232,18 +245,34 @@ def main(argv=None):
     p.add_argument("--beacon", default=os.environ.get("BEACON_URL", "https://live.meshcore.ca/api/v1/"))
     p.add_argument("--upstream", default=os.environ.get("LAGOON_UPSTREAM", "/site"))
     p.add_argument("--max-age-days", type=int, default=int(os.environ.get("LAGOON_MAX_AGE_DAYS", "7")))
+    p.add_argument("--every", type=int, default=int(os.environ.get("LAGOON_EVERY", "0")),
+                   help="keep running and rebuild every N seconds (0 = rebuild once)")
+    p.add_argument("--beacon-every", type=int, default=int(os.environ.get("LAGOON_BEACON_EVERY", "300")),
+                   help="seconds between Beacon (live.meshcore.ca) requests")
     p.add_argument("--output", type=Path, default=Path(os.environ.get("LAGOON_OUTPUT", "/site/public/data/snapshot.json")))
     args = p.parse_args(argv)
     if not args.corescope.endswith("/"):
         args.corescope += "/"
     if not args.beacon.endswith("/"):
         args.beacon += "/"
-    try:
-        run(args)
-    except ValueError as exc:
-        print(exc)
-        return 1
-    return 0
+    if not args.every:
+        try:
+            run(args)
+        except ValueError as exc:
+            print(exc)
+            return 1
+        return 0
+    state = {}
+    while True:
+        started = time.time()
+        try:
+            run(args, state=state)
+        except ValueError as exc:  # both sources down: the previous snapshot stays
+            print(exc, flush=True)
+        except Exception as exc:
+            print(f"Rebuild failed: {type(exc).__name__}: {exc}", flush=True)
+        sys.stdout.flush()
+        time.sleep(max(5, args.every - (time.time() - started)))
 
 
 if __name__ == "__main__":

@@ -113,6 +113,29 @@ class FeederTests(unittest.TestCase):
             self.assertGreaterEqual(l["routes"], 1)
             self.assertIsInstance(l["lastSeen"], int)
 
+    def test_beacon_asked_every_five_minutes_corescope_every_run(self):
+        from types import SimpleNamespace
+        calls = {"cs": 0, "bc": 0}
+        cs_part = f.corescope_part(*cs_docs(), up.public_id, NOW, 7)
+        d, r, st = beacon_docs()
+        for item in d["items"]:
+            item["iatas"] = [i for i in item["iatas"] if i["iata"] == "YYC"]
+        bc_part = f.beacon_part(up.normalize(d, r, st, NOW), "YYC")
+        orig = (f.fetch_corescope, f.fetch_beacon)
+        f.fetch_corescope = lambda *a: (calls.__setitem__("cs", calls["cs"] + 1), cs_part)[1]
+        f.fetch_beacon = lambda *a: (calls.__setitem__("bc", calls["bc"] + 1), bc_part)[1]
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                args = SimpleNamespace(upstream=UPSTREAM, corescope="x/", beacon="y/", region="YYC", max_age_days=7,
+                                       beacon_every=300, output=Path(tmp) / "s.json")
+                state = {}
+                for minute in range(11):
+                    snap = f.run(args, log=lambda *_: None, state=state, now=NOW + minute * 60_000)
+                    self.assertEqual(snap["coverage"]["sources"], ["corescope", "beacon"])
+        finally:
+            f.fetch_corescope, f.fetch_beacon = orig
+        self.assertEqual(calls, {"cs": 11, "bc": 3})  # minutes 0, 5 and 10
+
     def test_write_is_atomic_and_readable(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "data" / "snapshot.json"

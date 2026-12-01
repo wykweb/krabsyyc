@@ -46,7 +46,7 @@ docker compose up -d   # needs an external traefik-proxy network, or drop the la
 ```
 
 Settings (environment): `LAGOON_REGION` (default `YYC`), `CORESCOPE_URL`, `BEACON_URL`,
-`LAGOON_MAX_AGE_DAYS` (default 7), `UPSTREAM_REF` (pinned upstream commit), `YYC_REF`.
+`LAGOON_MAX_AGE_DAYS` (default 7), `LAGOON_EVERY` (rebuild interval; the Compose file uses 60 s), `LAGOON_BEACON_EVERY` (default 300 s), `UPSTREAM_REF` (pinned upstream commit), `YYC_REF`.
 
 ## Credits
 
