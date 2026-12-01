@@ -25,6 +25,11 @@ NEON_LEGEND = (
 )
 
 REPLACEMENTS = [
+    # Cross-links between the two YYC Lagoons; the other menu items stay as they are.
+    ('<a href="./" aria-current="page">Lagoon</a>',
+     '<a href="./" aria-current="page">Lagoon</a>'
+     '<a href="https://krabsyyc.meshmonitoring.com/">YYC Krabs Lagoon</a>'
+     '<a href="https://bearspaw.meshmonitoring.com/">Bearspaw Den Mesh</a>'),
     ("<title>Krabs Lagoon | Canadaverse</title>", "<title>YYC Krabs Lagoon | MeshMonitoring</title>"),
     ('content="Explore the current public MeshCore Canada snapshot by neighbourhood, role and observed route links."',
      'content="Explore the current YYC (Calgary) MeshCore snapshot by role and observed route links."'),
