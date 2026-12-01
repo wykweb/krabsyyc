@@ -61,6 +61,9 @@ FILE_REPLACEMENTS = {
         ('ctx.fillStyle = "rgba(3,22,25,.38)";', 'ctx.fillStyle = "rgba(3,22,25,.06)";'),
         ('quiet.addColorStop(0, "rgba(4,32,34,.12)");', 'quiet.addColorStop(0, "rgba(4,32,34,0)");'),
         ('quiet.addColorStop(1, "rgba(3,18,24,.58)");', 'quiet.addColorStop(1, "rgba(3,18,24,.22)");'),
+        # Slightly smaller node icons so the islands show between them.
+        ('const size = node.publicId === this.selectedId ? 58 : node.role === "repeater" ? 48 : 44;',
+         'const size = node.publicId === this.selectedId ? 52 : node.role === "repeater" ? 38 : 34;'),
         ("ctx.globalAlpha = overview ? 0.94 : 0.36;", "ctx.globalAlpha = overview ? 1 : 0.95;"),
         # One island picture per role, drawn to scale with the map so it sits inside its ring of nodes.
         ('cluster.count > 30 ? "clusterLarge" : cluster.count > 10 ? "clusterMedium" : "clusterSmall"',
@@ -72,9 +75,14 @@ FILE_REPLACEMENTS = {
     ],
     # Nodes sit in a ring around their island instead of piling on top of it.
     "scripts/krabs-lagoon/layout.js": [
+        # Fixed homes for the three role islands so their rings never overlap.
+        ("      y: centreY + Math.sin(angle) * normalizedRadius * 285,\n    };\n",
+         "      y: centreY + Math.sin(angle) * normalizedRadius * 285,\n    };\n"
+         "    const home = /Repeaters$/.test(name) ? [720, 330] : /Companions$/.test(name) ? [265, 400] : /Rooms$/.test(name) ? [1000, 640] : null;\n"
+         "    if (home) { centre.x = home[0]; centre.y = home[1]; }\n"),
         ("    const clusterRadius = Math.max(42, Math.min(132, 36 + Math.sqrt(members.length) * 9));\n"
          "    const cluster = { id: name, name, count: members.length, x: centre.x, y: centre.y, radius: clusterRadius };",
-         "    const island = /Repeaters$/.test(name) ? 92 : /Companions$/.test(name) ? 82 : /Rooms$/.test(name) ? 64 : 0;\n"
+         "    const island = /Repeaters$/.test(name) ? 120 : /Companions$/.test(name) ? 108 : /Rooms$/.test(name) ? 80 : 0;\n"
          "    const innerRadius = island * 0.95;\n"
          "    const clusterRadius = island ? innerRadius + Math.max(40, Math.min(120, Math.sqrt(members.length) * 14))\n"
          "      : Math.max(42, Math.min(132, 36 + Math.sqrt(members.length) * 9));\n"
