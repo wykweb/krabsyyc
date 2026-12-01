@@ -144,7 +144,9 @@ class FeederTests(unittest.TestCase):
         self.assertIn('<a href="https://albertamesh.ca/">Home</a>', text)
         self.assertIn('<a href="https://github.com/wykweb/krabsyyc">GitHub</a>', text)
         self.assertIn('class="brand" href="https://canadaverse.org/"', text)
-        self.assertIn('<option value="10080">Last 7 days</option>', text)  # brand credit kept
+        self.assertIn('<option value="10080">Last 7 days</option>', text)
+        self.assertIn('src="assets/meshmonitoring-badge-96.png"', text)
+        self.assertTrue((ROOT / "overlay" / "assets" / "meshmonitoring-badge-96.png").is_file())  # brand credit kept
 
 
 if __name__ == "__main__":

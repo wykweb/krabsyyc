@@ -22,7 +22,10 @@ REPLACEMENTS = [
     ('<a href="https://canadaverse.org/">Home</a>', '<a href="https://albertamesh.ca/">Home</a>'),
     ('<a href="https://github.com/n30nex/Krabs-Lagoon">GitHub</a>', '<a href="https://github.com/wykweb/krabsyyc">GitHub</a>'),
     ('<a href="https://live.meshcore.ca/#/map">Map</a>','<a href="https://cartoyyc.meshmonitoring.com/">Map</a>'),
-    ('<a href="https://live.meshcore.ca/#/packets">Packets</a>', '<a href="https://corescopeyyc.meshmonitoring.com/#/packets">Packets</a>'),
+    ('<a href="https://live.meshcore.ca/#/packets">Packets</a>', '<a href="https://corescopeyyc.meshmonitoring.com/#/packets">Packets</a>'
+     '<img class="yyc-badge" src="assets/meshmonitoring-badge-96.png" srcset="assets/meshmonitoring-badge-192.png 2x"'
+     ' alt="MeshMonitoring - Bearspaw Den" width="40" height="40"'
+     ' style="display:block;flex:none;width:40px;height:40px;margin-left:6px;border-radius:50%" />'),
     ("<p>MeshCore Canada · Beacon</p>", "<p>YYC MeshCore · CoreScope + Beacon</p>"),
     ("<h1 id=\"lagoon-title\">Krabs Lagoon</h1>", "<h1 id=\"lagoon-title\">YYC Krabs Lagoon</h1>"),
     ("Retrieving the latest Beacon snapshot.", "Retrieving the latest YYC snapshot."),
@@ -55,6 +58,12 @@ FILE_REPLACEMENTS = {
         ("ctx.globalAlpha = overview ? 0.94 : 0.36;", "ctx.globalAlpha = overview ? 1 : 0.72;"),
     ],
     "scripts/krabs-lagoon.js": [
+        ("Waiting for the latest Beacon snapshot.", "Waiting for the latest YYC snapshot."),
+        ('"Beacon snapshot", `Collected', '"YYC snapshot", `Collected'),
+        ('"Empty Beacon snapshot"', '"Empty YYC snapshot"'),
+        ("No usable Beacon snapshot has been received.", "No usable YYC snapshot has been received."),
+        ("`Beacon counted network packets and active observers over", "`CoreScope and Beacon counted YYC packets and active observers over"),
+        ('["Activity source", "Beacon directory"]', '["Activity source", "CoreScope + Beacon"]'),
         ("Object.assign(state, { windowMinutes: 60, ", "Object.assign(state, { windowMinutes: 10080, "),
     ],
 }
@@ -70,9 +79,26 @@ def patch(text, replacements=REPLACEMENTS):
     return text, missed
 
 
+OVERLAY = Path(__file__).resolve().parent / "overlay"
+
+
+def copy_overlay(public):
+    """Copy this repo's own files (e.g. the MeshMonitoring badge) into public/."""
+    import shutil
+    copied = 0
+    for src in OVERLAY.rglob("*") if OVERLAY.is_dir() else []:
+        if src.is_file():
+            dest = public / src.relative_to(OVERLAY)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+            copied += 1
+    return copied
+
+
 def main(path):
     index = Path(path)
     public = index.parent
+    print(f"brand_yyc: copied {copy_overlay(public)} overlay files")
     jobs = [(index, REPLACEMENTS)] + [(public / rel, reps) for rel, reps in FILE_REPLACEMENTS.items()]
     total = done = 0
     for file, reps in jobs:
