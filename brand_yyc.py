@@ -9,6 +9,21 @@ import sys
 
 SITE = "https://krabsyyc.meshmonitoring.com/"
 
+def _key(colour, label):
+    return ('<span style="white-space:nowrap"><i style="display:inline-block;width:16px;height:3px;border-radius:2px;'
+            f'background:{colour};box-shadow:0 0 6px {colour};vertical-align:middle;margin-right:6px"></i>{label}</span>')
+
+
+NEON_LEGEND = (
+    '<div class="yyc-neon-key" aria-hidden="true" style="position:absolute;left:10px;bottom:10px;z-index:2;'
+    'pointer-events:none;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:min(560px,70%);padding:6px 10px;'
+    'border-radius:8px;background:rgba(3,18,24,.72);font:600 11px/1.4 system-ui,sans-serif;color:#e8fff9">'
+    + _key("#39ff14", "Repeater ↔ repeater") + _key("#ff9f1c", "Companion ↔ repeater")
+    + _key("#c04dff", "Room ↔ repeater") + _key("#fff01f", "Companion ↔ companion / room")
+    + _key("#ff3df2", "Room ↔ room") + _key("#00e5ff", "Other") + _key("#ff2d55", "Selected node")
+    + "</div>"
+)
+
 REPLACEMENTS = [
     ("<title>Krabs Lagoon | Canadaverse</title>", "<title>YYC Krabs Lagoon | MeshMonitoring</title>"),
     ('content="Explore the current public MeshCore Canada snapshot by neighbourhood, role and observed route links."',
@@ -43,7 +58,8 @@ REPLACEMENTS = [
      'aria-label="Interactive Lagoon mesh topology"></canvas>'
      '<img class="yyc-map-badge" src="assets/meshmonitoring-badge-512.webp" alt="" aria-hidden="true" width="240" height="240"'
      ' style="position:absolute;top:12px;right:12px;width:clamp(110px,17.5vw,240px);height:auto;pointer-events:none;'
-     'border-radius:50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));z-index:2" />'),
+     'border-radius:50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));z-index:2" />'
+     + NEON_LEGEND),
     ("Lines represent consecutive hops identified by Beacon.", "Lines represent neighbours identified by CoreScope and consecutive hops identified by Beacon."),
 ]
 
@@ -66,7 +82,18 @@ FILE_REPLACEMENTS = {
          'const size = node.publicId === this.selectedId ? 52 : node.role === "repeater" ? 38 : 34;'),
         # Softer route lines so the islands show through; a selected node's links stay bright.
         ('ctx.strokeStyle = selectedLink ? "rgba(255,109,93,.92)" : (link.weight > 1 ? "rgba(101,224,207,.8)" : "rgba(158,202,203,.55)");',
-         'ctx.strokeStyle = selectedLink ? "rgba(255,109,93,.92)" : (link.weight > 1 ? "rgba(101,224,207,.34)" : "rgba(158,202,203,.28)");'),
+         'const neon = neonColour(a, b, selectedLink);\n'
+         '      ctx.strokeStyle = neon.line;\n'
+         '      this.fx.add(start, end, neon.core, link.weight, selectedLink);'),
+        # Neon links: module import, a pulse layer, reset per rebuild, draw every frame.
+        ('import { WORLD_BOUNDS } from "./layout.js";',
+         'import { WORLD_BOUNDS } from "./layout.js";\nimport { neonColour, NeonFx } from "./neon.js";'),
+        ("    this.paused = false;\n", "    this.paused = false;\n    this.fx = new NeonFx(this);\n"),
+        ('    const mobile = this.width < 768 || matchMedia("(pointer: coarse)").matches;\n    const overview =',
+         '    this.fx.reset();\n    const mobile = this.width < 768 || matchMedia("(pointer: coarse)").matches;\n    const overview ='),
+        ("    this.drawSelection(ctx);\n    this.dirty.fx = false;", "    this.drawSelection(ctx);\n    this.fx.draw(ctx);\n    this.dirty.fx = false;"),
+        ('      ctx.strokeStyle = "rgba(141,243,232,.28)";\n',
+         '      ctx.strokeStyle = "rgba(57,255,20,.45)";\n      this.fx.add(start, end, "#39ff14", weight, false);\n'),
         ("ctx.lineWidth = selectedLink ? 2.5 : clamp(Math.sqrt(link.weight) * 0.42, 0.8, 2.1);",
          "ctx.lineWidth = selectedLink ? 2.5 : clamp(Math.sqrt(link.weight) * 0.3, 0.7, 1.3);"),
         ("ctx.globalAlpha = overview ? 0.94 : 0.36;", "ctx.globalAlpha = overview ? 1 : 0.95;"),
