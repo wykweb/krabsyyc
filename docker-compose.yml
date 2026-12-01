@@ -39,6 +39,7 @@ services:
       - -c
       - |
         python -I /site/yyc/brand_yyc.py /site/public/index.html
+        python -I /site/yyc/nav_lagoons.py /site/public/index.html --current krabsyyc
         exec python -I -u /site/yyc/lagoon_feeder.py --every 60 --beacon-every 300
     volumes:
       - site:/site
