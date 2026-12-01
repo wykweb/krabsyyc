@@ -22,7 +22,7 @@ REPLACEMENTS = [
     ('<a href="https://canadaverse.org/">Home</a>', '<a href="https://albertamesh.ca/">Home</a>'),
     ('<a href="https://github.com/n30nex/Krabs-Lagoon">GitHub</a>', '<a href="https://github.com/wykweb/krabsyyc">GitHub</a>'),
     ('<a href="https://live.meshcore.ca/#/map">Map</a>','<a href="https://cartoyyc.meshmonitoring.com/">Map</a>'),
-    ('<a href="https://live.meshcore.ca/#/packets">Packets</a>', '<a href="https://corescopeyyc.meshmonitoring.com/">Packets</a>'),
+    ('<a href="https://live.meshcore.ca/#/packets">Packets</a>', '<a href="https://corescopeyyc.meshmonitoring.com/#/packets">Packets</a>'),
     ("<p>MeshCore Canada · Beacon</p>", "<p>YYC MeshCore · CoreScope + Beacon</p>"),
     ("<h1 id=\"lagoon-title\">Krabs Lagoon</h1>", "<h1 id=\"lagoon-title\">YYC Krabs Lagoon</h1>"),
     ("Retrieving the latest Beacon snapshot.", "Retrieving the latest YYC snapshot."),
@@ -32,7 +32,7 @@ REPLACEMENTS = [
     ("Clusters are Lagoon neighbourhoods, not a geographic map. The code names the region that most recently heard a node, not the physical location of the radio. Unassigned nodes stay in “Mesh”.",
      "This YYC Lagoon groups Calgary-area nodes into neighbourhoods by role: repeaters, rooms and companions. It is not a geographic map."),
     ('<a href="https://live.meshcore.ca/#/map">Geographic Map</a><a href="https://live.meshcore.ca/#/packets">Public Packets</a><a href="https://carto.canadaverse.org/">Carto Live</a>',
-     '<a href="https://cartoyyc.meshmonitoring.com/">YYC Map</a><a href="https://corescopeyyc.meshmonitoring.com/">YYC Packets</a><a href="https://canadaverse.org/krab/lagoon/">Canada-wide Lagoon</a><a href="https://github.com/n30nex/Krabs-Lagoon">Krabs Lagoon by n30nex</a>'),
+     '<a href="https://cartoyyc.meshmonitoring.com/">YYC Map</a><a href="https://corescopeyyc.meshmonitoring.com/#/packets">YYC Packets</a><a href="https://canadaverse.org/krab/lagoon/">Canada-wide Lagoon</a><a href="https://github.com/n30nex/Krabs-Lagoon">Krabs Lagoon by n30nex</a>'),
     ("Lines represent consecutive hops identified by Beacon.", "Lines represent neighbours identified by CoreScope and consecutive hops identified by Beacon."),
 ]
 
