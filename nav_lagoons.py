@@ -18,6 +18,31 @@ LAGOONS = [
     ]),
 ]
 
+# Same related links at the bottom of the About tab on every site (site-specific links kept in front).
+ABOUT_LINKS = [
+    ("https://meshdash.meshmonitoring.com/#traffic", "MeshDash"),
+    ("https://meshview2.meshmonitoring.com/chat", "MeshView"),
+    ("https://canadamesh.meshmonitoring.com/", "Canada-wide Lagoon"),
+    ("https://github.com/n30nex/Krabs-Lagoon", "Krabs Lagoon by n30nex"),
+    ("https://meshmonitoring.com/", "MeshMonitoring.com"),
+    ("https://albertamesh.ca/", "Alberta Mesh"),
+    ("https://wiki.mt.gt/", "Canadaverse Meshtastic"),
+    ("https://canadaverse.org/", "Canadaverse MeshCore"),
+    ("https://meshcore.ca/", "MeshCore Canada"),
+]
+KEEP_EXTRA = ("cartoyyc.meshmonitoring.com", "corescopeyyc.meshmonitoring.com", "yycmesh.com/")
+
+
+def about_links(html):
+    m = re.search(r'(<nav class="about-links"[^>]*>)(.*?)(</nav>)', html, re.S)
+    if not m:
+        raise SystemExit("nav_lagoons: about-links not found")
+    extras = [a for a in re.findall(r'<a href="[^"]+">[^<]+</a>', m.group(2))
+              if any(k in a for k in KEEP_EXTRA)]
+    links = extras + [f'<a href="{u}">{t}</a>' for u, t in ABOUT_LINKS]
+    return html[:m.start()] + m.group(1) + "".join(links) + m.group(3) + html[m.end():]
+
+
 STYLE = """<style id="lagoon-groups">
 body[data-page="krabs-lagoon"] .site-nav .lg{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 4px 0 8px;
  border:1px solid var(--lg-c);border-radius:8px;background:color-mix(in srgb,var(--lg-c) 10%,transparent)}
@@ -52,6 +77,7 @@ def apply(html, current):
     j = html.find("\n", i)
     html = html[:i] + menu(current) + html[j:]
     html = html.replace("</head>", STYLE + "\n</head>", 1)
+    html = about_links(html)
     return html, "applied"
 
 
