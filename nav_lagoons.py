@@ -29,6 +29,8 @@ ABOUT_LINKS = [
     ("https://wiki.mt.gt/", "Canadaverse Meshtastic"),
     ("https://canadaverse.org/", "Canadaverse MeshCore"),
     ("https://meshcore.ca/", "MeshCore Canada"),
+    ("https://potato.meshradionetworks.com/nodes", "Potato Mesh"),
+    ("https://meshmonitor.meshmonitoring.com/", "Mesh Monitor"),
 ]
 KEEP_EXTRA = ("cartoyyc.meshmonitoring.com", "corescopeyyc.meshmonitoring.com", "yycmesh.com/")
 
