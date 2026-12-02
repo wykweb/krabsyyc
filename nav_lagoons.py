@@ -80,6 +80,10 @@ def apply(html, current):
     html = html[:i] + menu(current) + html[j:]
     html = html.replace("</head>", STYLE + "\n</head>", 1)
     html = about_links(html)
+    home = next(url for _, _, sites in LAGOONS for key, url, _ in sites if key == current)
+    html, n = re.subn(r'<a class="brand" href="[^"]*">', f'<a class="brand" href="{home}">', html, count=1)
+    if not n:
+        raise SystemExit("nav_lagoons: brand link not found")
     return html, "applied"
 
 
