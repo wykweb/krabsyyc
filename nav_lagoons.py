@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared Lagoon menu: the same four Lagoons on every site, grouped by MeshCore and Meshtastic.
+"""Shared Lagoon menu: the same Lagoons on every site, grouped by MeshCore, Meshtastic and Chat.
 
 Run last, after the other brand passes:  python nav_lagoons.py index.html --current krabsyyc
 """
@@ -16,11 +16,15 @@ LAGOONS = [
         ("canadamesh", "https://canadamesh.meshmonitoring.com/", "Canada Mesh"),
         ("bearclawyyc", "https://bearclawyyc.meshmonitoring.com/", "Calgary Mesh"),
     ]),
+    ("Chat", "ch", [
+        ("lagoonchat", "https://lagoonchat.meshmonitoring.com/", "Lagoon Chat Room"),
+    ]),
 ]
 
 # Same related links at the bottom of the About tab on every site (site-specific links kept in front).
 ABOUT_LINKS = [
     ("https://meshdash.meshmonitoring.com/#traffic", "MeshDash"),
+    ("https://lagoonchat.meshmonitoring.com/", "Lagoon Chat Room"),
     ("https://meshview2.meshmonitoring.com/chat", "MeshView"),
     ("https://canadamesh.meshmonitoring.com/", "Canada-wide Lagoon"),
     ("https://github.com/n30nex/Krabs-Lagoon", "Krabs Lagoon by n30nex"),
@@ -50,6 +54,7 @@ body[data-page="krabs-lagoon"] .site-nav .lg{display:inline-flex;align-items:cen
  border:1px solid var(--lg-c);border-radius:8px;background:color-mix(in srgb,var(--lg-c) 10%,transparent)}
 body[data-page="krabs-lagoon"] .site-nav .lg.mc{--lg-c:rgba(255,159,67,.7)}
 body[data-page="krabs-lagoon"] .site-nav .lg.mt{--lg-c:rgba(103,234,148,.7)}
+body[data-page="krabs-lagoon"] .site-nav .lg.ch{--lg-c:rgba(127,227,255,.75)}
 body[data-page="krabs-lagoon"] .site-nav .lg-label{font-size:.5rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
  color:var(--lg-c);line-height:1;margin-right:4px;filter:brightness(1.3)}
 body[data-page="krabs-lagoon"] .site-nav .lg a{min-height:32px;padding-inline:7px}
