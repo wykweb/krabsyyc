@@ -57,7 +57,8 @@ body[data-page="krabs-lagoon"] .site-nav .lg.mt{--lg-c:rgba(103,234,148,.7)}
 body[data-page="krabs-lagoon"] .site-nav .lg.ch{--lg-c:rgba(127,227,255,.75)}
 body[data-page="krabs-lagoon"] .site-nav .lg-label{font-size:.5rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
  color:var(--lg-c);line-height:1;margin-right:4px;filter:brightness(1.3)}
-body[data-page="krabs-lagoon"] .site-nav .lg a{min-height:32px;padding-inline:7px}
+body[data-page="krabs-lagoon"] .site-nav .lg a{min-height:32px;padding-inline:6px}
+@media (min-width:768px){body[data-page="krabs-lagoon"] .site-nav{gap:8px}}
 body[data-page="krabs-lagoon"] .site-nav .lg a[aria-current="page"]{border-color:var(--lg-c);color:#fff}
 @media (max-width:767px){body[data-page="krabs-lagoon"] .site-nav .lg{border:0;background:none;padding:0;height:auto}
  body[data-page="krabs-lagoon"] .site-nav .lg-label{display:none}}
@@ -65,7 +66,12 @@ body[data-page="krabs-lagoon"] .site-nav .lg a[aria-current="page"]{border-color
 
 
 # A site's own MeshView chat link ("Chat", Meshtastic sites only) moves into the Chat group as "MeshView".
+# MeshCore sites get MeshDash's MeshCore Channels in the Chat group instead.
+MESHCORE_CHAT = ("https://meshdash.meshmonitoring.com/#mc-channels", "YYC MeshCore Chat")
 MESHVIEW_CHAT = re.compile(r'\n[ \t]*<a href="(https://[a-z0-9.-]+\.meshmonitoring\.com/chat)">Chat</a>')
+
+
+MESHCORE_SITES = {key for _, cls, sites in LAGOONS if cls == "mc" for key, _, _ in sites}
 
 
 def menu(current, meshview_chat=None):
@@ -75,6 +81,8 @@ def menu(current, meshview_chat=None):
         links = "".join(f'<a href="{url}"{cur if key == current else ""}>{name}</a>' for key, url, name in sites)
         if cls == "ch" and meshview_chat:
             links += f'<a href="{meshview_chat}">MeshView</a>'
+        elif cls == "ch" and current in MESHCORE_SITES:
+            links += f'<a href="{MESHCORE_CHAT[0]}">{MESHCORE_CHAT[1]}</a>'
         out.append(f'<span class="lg {cls}" role="group" aria-label="{label} Lagoons">'
                    f'<span class="lg-label" aria-hidden="true">{label}</span>{links}</span>')
     return "".join(out)
