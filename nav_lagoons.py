@@ -64,11 +64,17 @@ body[data-page="krabs-lagoon"] .site-nav .lg a[aria-current="page"]{border-color
 </style>"""
 
 
-def menu(current):
+# A site's own MeshView chat link ("Chat", Meshtastic sites only) moves into the Chat group as "MeshView".
+MESHVIEW_CHAT = re.compile(r'\n[ \t]*<a href="(https://[a-z0-9.-]+\.meshmonitoring\.com/chat)">Chat</a>')
+
+
+def menu(current, meshview_chat=None):
     out = []
     for label, cls, sites in LAGOONS:
         cur = ' aria-current="page"'
         links = "".join(f'<a href="{url}"{cur if key == current else ""}>{name}</a>' for key, url, name in sites)
+        if cls == "ch" and meshview_chat:
+            links += f'<a href="{meshview_chat}">MeshView</a>'
         out.append(f'<span class="lg {cls}" role="group" aria-label="{label} Lagoons">'
                    f'<span class="lg-label" aria-hidden="true">{label}</span>{links}</span>')
     return "".join(out)
@@ -82,7 +88,12 @@ def apply(html, current):
             return html, "already applied"
         raise SystemExit("nav_lagoons: Lagoon link not found")
     j = html.find("\n", i)
-    html = html[:i] + menu(current) + html[j:]
+    nav = html.rfind('<nav class="site-nav"', 0, i)
+    m = MESHVIEW_CHAT.search(html, nav, i) if nav >= 0 else None
+    meshview_chat = m.group(1) if m else None
+    html = html[:i] + menu(current, meshview_chat) + html[j:]
+    if m:
+        html = html[:m.start()] + html[m.end():]
     html = html.replace("</head>", STYLE + "\n</head>", 1)
     html = about_links(html)
     home = next(url for _, _, sites in LAGOONS for key, url, _ in sites if key == current)
