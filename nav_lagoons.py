@@ -15,6 +15,7 @@ LAGOONS = [
     ("Meshtastic", "mt", [
         ("canadamesh", "https://canadamesh.meshmonitoring.com/", "Canada Mesh"),
         ("bearclawyyc", "https://bearclawyyc.meshmonitoring.com/", "Calgary Mesh"),
+        ("usamesh", "https://usamesh.meshmonitoring.com/", "USA Mesh"),
     ]),
     ("Chat", "ch", [
         ("lagoonchat", "https://lagoonchat.meshmonitoring.com/", "Lagoon Chat Room"),
